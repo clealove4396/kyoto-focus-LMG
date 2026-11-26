@@ -1,7 +1,5 @@
 # tokyo-focus-LMG · 东京专注轻机枪
 
-仓库名：`tokyo-focus-LMG`，对应 Light Machine Gun。产品中文名：**东京专注轻机枪**。
-
 - GitHub：<https://github.com/clealove4396/tokyo-focus-LMG>
 - Gitee：<https://gitee.com/clealove4396/tokyo-focus-LMG>
 
