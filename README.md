@@ -96,7 +96,6 @@ powershell -ExecutionPolicy Bypass -File tools/generate-growth-assets.ps1
 - 源代码：MIT，见 `LICENSE`。
 - 像素素材与截图：CC BY 4.0，见 `ASSETS.md`；完整文本在 `LICENSES/CC-BY-4.0.txt`。
 - 第三方说明：见 `THIRD_PARTY_NOTICES.md`；字体许可证见 `LICENSES/OFL-1.1.txt`。
-- 运行时不会访问网络，不上传专注记录，也不包含 PixelLab API Key。密钥只由开发者手动运行素材脚本时从被忽略的 `.secrets` 读取。
 - 开源检查记录：见 `docs/OPEN_SOURCE_AUDIT.md`；本地和 CI 可运行 `tools/check-open-source.ps1`。
 
 ## 当前边界
