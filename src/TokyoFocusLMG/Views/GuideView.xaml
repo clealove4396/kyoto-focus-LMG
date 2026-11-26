@@ -1,0 +1,121 @@
+<UserControl x:Class="TokyoFocusLMG.Views.GuideView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignHeight="760" d:DesignWidth="980">
+    <UserControl.Resources>
+        <Style x:Key="TreeCardButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Card" Background="{StaticResource PaperLightBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="5" Padding="14" SnapsToDevicePixels="True">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource GoldBrush}" />
+                                <Setter TargetName="Card" Property="Background" Value="#FFFCF4" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Card" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="34,24,26,20" TextElement.Foreground="{StaticResource InkBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="図 鑑" Style="{StaticResource EyebrowText}" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="京都の木" FontFamily="{StaticResource SerifFont}" FontSize="28" />
+                    <TextBlock Text="三十二种树，三十二段京都。" Style="{StaticResource MutedText}"
+                               VerticalAlignment="Bottom" Margin="14,0,0,4" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CollectionProgressText}" FontFamily="{StaticResource SerifFont}" FontSize="22" HorizontalAlignment="Right" />
+                <TextBlock Text="已在森里养成" Style="{StaticResource MutedText}" HorizontalAlignment="Right" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,20,0,14">
+            <WrapPanel VerticalAlignment="Center">
+                <RadioButton x:Name="FilterAll" Content="全部" IsChecked="True" Checked="Filter_Checked" Tag="-1" Style="{StaticResource PillRadio}" />
+                <RadioButton Content="常木 · 15分+" Checked="Filter_Checked" Tag="0" Style="{StaticResource PillRadio}" />
+                <RadioButton Content="良木 · 30分+" Checked="Filter_Checked" Tag="1" Style="{StaticResource PillRadio}" />
+                <RadioButton Content="名木 · 60分+" Checked="Filter_Checked" Tag="2" Style="{StaticResource PillRadio}" />
+                <RadioButton Content="神木 · 120分+" Checked="Filter_Checked" Tag="3" Style="{StaticResource PillRadio}" />
+            </WrapPanel>
+            <TextBlock x:Name="FilterCount" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource MutedText}" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="2" Style="{StaticResource TinyScrollViewer}" Padding="0,0,8,0">
+            <ItemsControl x:Name="TreeList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource TreeCardButton}" Width="204" Height="286" Margin="0,0,10,10"
+                                CommandParameter="{Binding}" Click="TreeCard_Click">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="124" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Border Background="#EFE7D6" CornerRadius="3" Margin="0,0,0,10">
+                                    <Grid ClipToBounds="True">
+                                        <Ellipse Width="96" Height="96" Fill="#55FFFFFF" VerticalAlignment="Center" />
+                                        <Image Source="{Binding ImageUri}" Stretch="Uniform" Margin="12,5,12,2"
+                                               RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                        <Border Background="{Binding AccentBrush}" CornerRadius="9" Padding="7,3"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7">
+                                            <TextBlock Text="{Binding TierLabel}" FontSize="9" Foreground="#FFFAF0" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <StackPanel Grid.Row="1">
+                                    <TextBlock Text="{Binding NameJp}" FontFamily="{StaticResource SerifFont}" FontSize="16" />
+                                    <TextBlock Text="{Binding NameZh}" Style="{StaticResource MutedText}" Margin="0,1,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Row="2" Text="{Binding Description}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                           FontSize="10" LineHeight="15" Foreground="#6D6A5F" Margin="0,7,0,6" MaxHeight="48" />
+                                <Grid Grid.Row="3">
+                                    <TextBlock Text="{Binding Habitat}" FontSize="9" Foreground="{StaticResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Season}" FontFamily="{StaticResource SerifFont}" FontSize="11"
+                                               Foreground="{Binding AccentBrush}" HorizontalAlignment="Right" />
+                                </Grid>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

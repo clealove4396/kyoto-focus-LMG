@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.secrets/
+.env
+.env.*
+*.key
+*.pem
+state.json
+state.json.*
+*.log
+*.user
+*.suo
+artifacts/
+publish/
+

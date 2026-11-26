@@ -1,0 +1,142 @@
+<Window x:Class="TokyoFocusLMG.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:views="clr-namespace:TokyoFocusLMG.Views"
+        mc:Ignorable="d"
+        Title="东京专注轻机枪 · tokyo-focus-LMG"
+        Width="1180" Height="760" MinWidth="1020" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Background="{StaticResource InkBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid TextElement.Foreground="{StaticResource InkBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="44" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Background="{StaticResource InkDeepBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid Margin="18,0,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="18" Height="18" CornerRadius="9" Background="{StaticResource VermilionBrush}" Margin="0,0,9,0">
+                        <TextBlock Text="東" FontFamily="{StaticResource SerifFont}" FontSize="9" Foreground="#FFF8EA"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="T O K Y O   F O C U S" Foreground="{StaticResource DarkHighlightBrush}" FontSize="9" VerticalAlignment="Center" />
+                    <TextBlock Text="  /  LIGHT MACHINE GUN" Foreground="{StaticResource DarkSecondaryBrush}" FontSize="8" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="−" Style="{StaticResource WindowButton}" Click="Minimize_Click" />
+                    <Button Content="□" Style="{StaticResource WindowButton}" Click="Maximize_Click" />
+                    <Button Content="×" Style="{StaticResource CloseWindowButton}" Click="Close_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="236" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Background="{StaticResource InkBrush}">
+                <Grid Margin="0,8,0,18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="26,10,20,24">
+                        <Image Source="pack://application:,,,/Assets/Generated/Ui/crest.png" Width="48" Height="48"
+                               HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <TextBlock Text="東京" FontFamily="{StaticResource SerifFont}" FontSize="30" Foreground="#F5EEDD" />
+                            <TextBlock Text="FOCUS · LMG" FontSize="7" Foreground="{StaticResource DarkGoldBrush}" VerticalAlignment="Bottom" Margin="9,0,0,5" />
+                        </StackPanel>
+                        <TextBlock Text="专注轻机枪" FontSize="12" Foreground="#E2D7C5" Margin="1,2,0,0" />
+                        <TextBlock Text="TOKYO FOCUS · LIGHT MACHINE GUN" FontSize="7" Foreground="{StaticResource DarkSecondaryBrush}" Margin="1,6,0,0" />
+                        <TextBlock Text="三十二株京都之木" FontSize="9" Foreground="{StaticResource DarkSecondaryBrush}" Margin="1,5,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1">
+                        <RadioButton x:Name="HomeNav" IsChecked="True" Style="{StaticResource NavRadio}" Checked="Navigation_Checked" Tag="home"
+                                     AutomationProperties.Name="一树">
+                            <StackPanel>
+                                <TextBlock Text="一 樹" FontFamily="{StaticResource SerifFont}" FontSize="16"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="F O C U S" FontSize="7" Margin="1,3,0,0"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Opacity="0.8" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="GuideNav" Style="{StaticResource NavRadio}" Checked="Navigation_Checked" Tag="guide"
+                                     AutomationProperties.Name="图鉴">
+                            <StackPanel>
+                                <TextBlock Text="図 鑑" FontFamily="{StaticResource SerifFont}" FontSize="16"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="F I E L D   G U I D E" FontSize="7" Margin="1,3,0,0"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Opacity="0.8" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="ForestNav" Style="{StaticResource NavRadio}" Checked="Navigation_Checked" Tag="forest"
+                                     AutomationProperties.Name="森林记录">
+                            <StackPanel>
+                                <TextBlock Text="森 歴" FontFamily="{StaticResource SerifFont}" FontSize="16"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="J O U R N A L" FontSize="7" Margin="1,3,0,0"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Opacity="0.8" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="SettingsNav" Style="{StaticResource NavRadio}" Checked="Navigation_Checked" Tag="settings"
+                                     AutomationProperties.Name="设定">
+                            <StackPanel>
+                                <TextBlock Text="設 定" FontFamily="{StaticResource SerifFont}" FontSize="16"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                <TextBlock Text="R U L E S" FontSize="7" Margin="1,3,0,0"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Opacity="0.8" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Margin="18,0,18,0">
+                        <Border Background="#2B342B" BorderBrush="#3C463B" BorderThickness="1" CornerRadius="4" Padding="12,10">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="桌面小树" FontSize="10" Foreground="{StaticResource DarkHighlightBrush}" />
+                                    <Ellipse Width="6" Height="6" Fill="{StaticResource MossBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <TextBlock Text="把一株树留在桌面一角" FontSize="9" Foreground="{StaticResource DarkSecondaryBrush}" Margin="0,3,0,8" />
+                                <Button Content="固定 / 收起" Style="{StaticResource QuietButton}"
+                                        Foreground="{StaticResource DarkGoldBrush}" HorizontalAlignment="Left" Click="DesktopPin_Click" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="T O K Y O   F O C U S   L M G   0.2  ·  KYOTO" FontSize="7" Foreground="#95A092" Margin="2,13,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="{StaticResource PaperBrush}" ClipToBounds="True">
+                <Grid>
+                    <views:HomeView x:Name="HomePage" />
+                    <views:GuideView x:Name="GuidePage" Visibility="Collapsed" />
+                    <views:ForestView x:Name="ForestPage" Visibility="Collapsed" />
+                    <views:SettingsView x:Name="SettingsPage" Visibility="Collapsed" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
