@@ -20,15 +20,15 @@ foreach ($required in @(
     'ASSETS.md',
     'THIRD_PARTY_NOTICES.md',
     'SECURITY.md',
-    'src\TokyoFocusLMG\Assets\Fonts\NotoSansCJKsc-Regular.otf',
-    'src\TokyoFocusLMG\Assets\Fonts\NotoSerifCJKsc-Regular.otf'
+    'src\KyotoFocusLMG\Assets\Fonts\NotoSansCJKsc-Regular.otf',
+    'src\KyotoFocusLMG\Assets\Fonts\NotoSerifCJKsc-Regular.otf'
 )) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $required))) {
         $failures.Add("Missing required open-source file: $required")
     }
 }
 
-$stylesPath = Join-Path $root 'src\TokyoFocusLMG\Assets\Styles.xaml'
+$stylesPath = Join-Path $root 'src\KyotoFocusLMG\Assets\Styles.xaml'
 if (Test-Path -LiteralPath $stylesPath) {
     $styles = Get-Content -LiteralPath $stylesPath -Raw -Encoding UTF8
     foreach ($font in @('Noto Sans CJK SC', 'Noto Serif CJK SC')) {

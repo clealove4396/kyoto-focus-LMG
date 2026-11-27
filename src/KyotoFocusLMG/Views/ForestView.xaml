@@ -1,0 +1,134 @@
+<UserControl x:Class="KyotoFocusLMG.Views.ForestView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignHeight="760" d:DesignWidth="980">
+    <Grid Margin="34,24,28,24" TextElement.Foreground="{StaticResource InkBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel>
+                <TextBlock Text="森 歴" Style="{StaticResource EyebrowText}" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="森の記録" FontFamily="{StaticResource SerifFont}" FontSize="28" />
+                    <TextBlock Text="每一次坐定，都会留下年轮。" Style="{StaticResource MutedText}"
+                               VerticalAlignment="Bottom" Margin="14,0,0,4" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Text="{Binding TodayLabel}" Style="{StaticResource MutedText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,20,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardStyle}" Padding="18,15" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="成树" Style="{StaticResource MutedText}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <TextBlock Text="{Binding CompletedCount}" FontFamily="{StaticResource SerifFont}" FontSize="28" />
+                        <TextBlock Text=" 株" FontSize="10" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="18,15" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="完成专注" Style="{StaticResource MutedText}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <TextBlock Text="{Binding CompletedMinutes}" FontFamily="{StaticResource SerifFont}" FontSize="28" />
+                        <TextBlock Text=" 分" FontSize="10" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="18,15" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="今日专注" Style="{StaticResource MutedText}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <TextBlock Text="{Binding TodayMinutes}" FontFamily="{StaticResource SerifFont}" FontSize="28" />
+                        <TextBlock Text=" 分" FontSize="10" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="18,15">
+                <StackPanel>
+                    <TextBlock Text="图鉴收集" Style="{StaticResource MutedText}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <TextBlock Text="{Binding CollectedTreeCount}" FontFamily="{StaticResource SerifFont}" FontSize="28" />
+                        <TextBlock Text=" / 32" FontSize="10" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="50" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,0">
+                    <Grid>
+                        <TextBlock Text="最近的树" FontFamily="{StaticResource SerifFont}" FontSize="16" VerticalAlignment="Center" />
+                        <TextBlock Text="完成与中断都会留在这里" Style="{StaticResource MutedText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+                <Grid Grid.Row="1" Visibility="{Binding HasHistory, Converter={StaticResource BoolToVisibility}}">
+                    <ScrollViewer Style="{StaticResource TinyScrollViewer}">
+                        <ItemsControl ItemsSource="{Binding History}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,12" Background="Transparent">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="58" />
+                                                <ColumnDefinition Width="72" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="150" />
+                                                <ColumnDefinition Width="80" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DateText}" FontFamily="{StaticResource SerifFont}" FontSize="16" />
+                                                <TextBlock Text="{Binding TimeText}" FontSize="9" Foreground="{StaticResource MutedBrush}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Width="50" Height="58" Background="#EEE6D7" CornerRadius="3" HorizontalAlignment="Center">
+                                                <Image Source="{Binding ImageUri}" Stretch="Uniform" Margin="3" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0,14,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding TreeName}" FontFamily="{StaticResource SerifFont}" FontSize="15" />
+                                                    <TextBlock Text="{Binding TierLabel}" FontSize="9" Foreground="{Binding AccentBrush}" Margin="8,0,0,2" VerticalAlignment="Bottom" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding GoalTitle}" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding DetailText}" FontSize="9" Foreground="#8B776A" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding MinutesText}" FontFamily="{StaticResource SerifFont}" FontSize="17" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding TargetText}" FontSize="9" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" />
+                                            </StackPanel>
+                                            <Border Grid.Column="4" Background="#F1EADC" CornerRadius="10" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding OutcomeLabel}" FontSize="9" Foreground="{Binding OutcomeBrush}" HorizontalAlignment="Center" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Visibility="{Binding HasHistory, Converter={StaticResource InverseBoolToVisibility}}">
+                    <TextBlock Text="まだ、空の森" FontFamily="{StaticResource SerifFont}" FontSize="26" Foreground="#A39A88" />
+                    <TextBlock Text="完成第一次专注后，第一株树会出现在这里。" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

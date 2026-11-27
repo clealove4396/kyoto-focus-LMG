@@ -16,4 +16,4 @@ jobs:
         shell: pwsh
         run: ./tools/check-open-source.ps1
       - name: Build
-        run: dotnet build tokyo-focus-LMG.sln -c Release
+        run: dotnet build kyoto-focus-LMG.sln -c Release

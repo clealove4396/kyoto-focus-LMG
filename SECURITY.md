@@ -4,7 +4,7 @@
 
 The application does not include telemetry, analytics, accounts, or a network
 client at runtime. Focus history and settings are stored locally under
-`%APPDATA%\TokyoFocusLMG`.
+`%APPDATA%\KyotoFocusLMG`.
 
 The optional asset-generation scripts in `tools/` contact PixelLab only when a
 developer runs them. They read the API key from `.secrets/pixellab_api_key.txt`;

@@ -9,7 +9,7 @@ if (-not $key) { throw 'PixelLab API key is missing.' }
 $api = 'https://api.pixellab.ai/v1/generate-image-pixflux'
 $headers = @{ Authorization = "Bearer $key"; 'Content-Type' = 'application/json' }
 $rawDir = Join-Path $root 'tools/growth-raw'
-$outDir = Join-Path $root 'src/TokyoFocusLMG/Assets/Generated/Growth'
+$outDir = Join-Path $root 'src/KyotoFocusLMG/Assets/Generated/Growth'
 $logPath = Join-Path $root 'tools/growth-assets.log'
 New-Item -ItemType Directory -Force -Path $rawDir, $outDir | Out-Null
 

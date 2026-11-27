@@ -1,13 +1,14 @@
-# tokyo-focus-LMG · 东京专注轻机枪
+# kyoto-focus-LMG · 京都专注轻机枪
 
-- GitHub：<https://github.com/clealove4396/tokyo-focus-LMG>
-- Gitee：<https://gitee.com/clealove4396/tokyo-focus-LMG>
+- GitHub：<https://github.com/clealove4396/kyoto-focus-LMG>
+- Gitee：<https://gitee.com/clealove4396/kyoto-focus-LMG>
+- Windows 包：[GitHub Release](https://github.com/clealove4396/kyoto-focus-LMG/releases/tag/v0.3.0) · [Gitee Release](https://gitee.com/clealove4396/kyoto-focus-LMG/releases/tag/v0.3.0)
 
 一款 Windows 桌面上的轻量专注养成程序。选一株京都的树苗，设一个时长目标，树苗会随时间分阶段长大；完成后收进自己的森林。
 
-东京专注轻机枪不会锁定、关闭或遮挡其他应用。黑名单只在你开始专注后检查前台进程：名单里的应用来到前台，本次专注才会判定中断。
+京都专注轻机枪不会锁定、关闭或遮挡其他应用。黑名单只在你开始专注后检查前台进程：名单里的应用来到前台，本次专注才会判定中断。
 
-![东京专注轻机枪首页](docs/screenshots/home.png)
+![京都专注轻机枪首页](docs/screenshots/home.png)
 
 ![中树阶段](docs/screenshots/medium.png)
 
@@ -28,21 +29,21 @@
 - 黑名单只做前台检测，不做白名单，不拦截、不结束应用。
 - 系统休眠会中断；连续无操作时间达到设置阈值也会中断，默认 15 分钟。
 - 完成、中断、主动放弃都会写入本地森林记录；断网也能用。
-- 本地 JSON 保存，记录位置：`%APPDATA%\TokyoFocusLMG`。
+- 本地 JSON 保存，记录位置：`%APPDATA%\KyotoFocusLMG`。
 - 字体随程序分发：标题使用 `Noto Serif CJK SC`，正文使用 `Noto Sans CJK SC`，两者均为 SIL OFL 1.1。
 
 ## 运行
 
 ```powershell
-dotnet run --project src/TokyoFocusLMG/TokyoFocusLMG.csproj
+dotnet run --project src/KyotoFocusLMG/KyotoFocusLMG.csproj
 ```
 
-构建产物位于 `src/TokyoFocusLMG/bin/Debug/net8.0-windows/tokyo-focus-LMG.exe`。
+构建产物位于 `src/KyotoFocusLMG/bin/Debug/net8.0-windows/kyoto-focus-LMG.exe`。
 
 发布便携版：
 
 ```powershell
-dotnet publish src/TokyoFocusLMG/TokyoFocusLMG.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/tokyo-focus-LMG
+dotnet publish src/KyotoFocusLMG/KyotoFocusLMG.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/kyoto-focus-LMG
 ```
 
 目标机器需要安装 .NET 8 Desktop Runtime。
@@ -53,7 +54,7 @@ dotnet publish src/TokyoFocusLMG/TokyoFocusLMG.csproj -c Release -r win-x64 --se
 2. 点击“种下这一株”开始专注。切换应用、最小化窗口都不会影响计时。
 3. 关闭主窗口只会收进托盘。要彻底退出，请在托盘菜单中选择“退出”。
 4. 在“设定”中添加黑名单进程名，或直接从当前运行的应用中选择。
-5. 专注期间，只要黑名单应用进入前台，本次专注立即中断，但东京专注轻机枪不会对它做任何操作。
+5. 专注期间，只要黑名单应用进入前台，本次专注立即中断，但京都专注轻机枪不会对它做任何操作。
 6. 在首页或设定中开启“固定到桌面”，即可把当前树苗和剩余时间留在桌面一角。
 
 ## 中断判定
@@ -67,7 +68,7 @@ dotnet publish src/TokyoFocusLMG/TokyoFocusLMG.csproj -c Release -r win-x64 --se
 ## 项目结构
 
 ```text
-src/TokyoFocusLMG/
+src/KyotoFocusLMG/
   Assets/Data/trees.json          32 种树与图鉴文案
   Assets/Generated/               PixelLab 生成的树木与界面素材
   Models/                         状态、会话、记录
@@ -92,7 +93,7 @@ powershell -ExecutionPolicy Bypass -File tools/generate-growth-assets.ps1
 
 ## 字体与许可证
 
-- 界面字体：`Noto Serif CJK SC`、`Noto Sans CJK SC`。字体文件位于 `src/TokyoFocusLMG/Assets/Fonts`，随程序分发，使用 SIL Open Font License 1.1。
+- 界面字体：`Noto Serif CJK SC`、`Noto Sans CJK SC`。字体文件位于 `src/KyotoFocusLMG/Assets/Fonts`，随程序分发，使用 SIL Open Font License 1.1。
 - 源代码：MIT，见 `LICENSE`。
 - 像素素材与截图：CC BY 4.0，见 `ASSETS.md`；完整文本在 `LICENSES/CC-BY-4.0.txt`。
 - 第三方说明：见 `THIRD_PARTY_NOTICES.md`；字体许可证见 `LICENSES/OFL-1.1.txt`。

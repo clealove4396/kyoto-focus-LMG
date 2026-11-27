@@ -8,9 +8,9 @@ if (-not $key) { throw 'PixelLab API key is missing.' }
 
 $api = 'https://api.pixellab.ai/v1/generate-image-pixflux'
 $headers = @{ Authorization = "Bearer $key"; 'Content-Type' = 'application/json' }
-$trees = Get-Content -LiteralPath (Join-Path $root 'src/TokyoFocusLMG/Assets/Data/trees.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$treeDir = Join-Path $root 'src/TokyoFocusLMG/Assets/Generated/Trees'
-$uiDir = Join-Path $root 'src/TokyoFocusLMG/Assets/Generated/Ui'
+$trees = Get-Content -LiteralPath (Join-Path $root 'src/KyotoFocusLMG/Assets/Data/trees.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$treeDir = Join-Path $root 'src/KyotoFocusLMG/Assets/Generated/Trees'
+$uiDir = Join-Path $root 'src/KyotoFocusLMG/Assets/Generated/Ui'
 $logPath = Join-Path $root 'tools/asset-generation.log'
 
 function Write-Log([string]$message) {
