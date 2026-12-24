@@ -17,8 +17,13 @@ jobs:
         run: ./tools/check-open-source.ps1
       - name: Test
         shell: pwsh
-        # The headless egui tests run serially on CI: on the GitHub-hosted
-        # Windows runner the parallel run hit a 0xC0000005 access violation.
+        env:
+          # Windows test worker threads get a small default stack in this
+          # MSVC debug build; the headless egui tests overflow it and Windows
+          # reports the overflow as 0xC0000005 (access violation). Eight
+          # megabytes matches the usual macOS/Linux main-thread stack.
+          RUST_MIN_STACK: "8388608"
+        # The headless egui tests run serially on CI for deterministic output.
         # The tail of the log is also written to the public step summary so a
         # runner-only crash names the failing test without administrator access.
         run: |
