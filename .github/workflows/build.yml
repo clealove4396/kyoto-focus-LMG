@@ -14,7 +14,18 @@ jobs:
         shell: pwsh
         run: ./tools/check-open-source.ps1
       - name: Test
-        run: cargo test --locked
+        shell: pwsh
+        # The headless egui tests run serially on CI: on the GitHub-hosted
+        # Windows runner the parallel run hit a 0xC0000005 access violation.
+        # The tail of the log is also written to the public step summary so a
+        # runner-only crash names the failing test without administrator access.
+        run: |
+          $ErrorActionPreference = 'Continue'
+          cargo test --locked -- --test-threads=1 --nocapture 2>&1 | Tee-Object -FilePath cargo-test.log
+          $code = $LASTEXITCODE
+          "cargo test exit code: $code" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          Get-Content cargo-test.log -Tail 120 | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          exit $code
       - name: Build
         run: cargo build --release --locked
       - name: Upload executable

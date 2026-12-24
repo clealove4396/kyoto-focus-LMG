@@ -1,4 +1,5 @@
 /target/
+/target-msvc/
 publish/
 artifacts/
 .secrets/

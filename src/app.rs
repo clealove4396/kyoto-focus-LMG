@@ -1186,17 +1186,13 @@ impl KyotoApp {
             130.0,
             ui::rgba(0xDC, 0xE8, 0xC5, 0x0D),
         );
+        // A faint moon-like disc sits behind the tree; the oversized "樹"
+        // watermark that used to be painted over it was removed because it
+        // competed with the plant artwork.
         p.circle_filled(
             pos2(cx, region.bottom() - 48.0 - 95.0),
             95.0,
             ui::rgba(0xF0, 0xE9, 0xD3, 0x0B),
-        );
-        p.text(
-            region.center(),
-            Align2::CENTER_CENTER,
-            "樹",
-            ui::serif(190.0),
-            ui::rgba(0xF5, 0xEE, 0xDB, 0x0B),
         );
 
         let image_path = tree.stage_image_path(progress);
@@ -3073,7 +3069,8 @@ impl KyotoApp {
             pp.rect_filled(panel_rect, Rounding::same(5.0), Color32::from_rgb(0xED, 0xE5, 0xD5));
             let clip = pp.with_clip_rect(panel_rect);
             clip.circle_filled(panel_rect.center(), 125.0, ui::rgba(0xFF, 0xFF, 0xFF, 0x42));
-            clip.text(panel_rect.center(), Align2::CENTER_CENTER, "樹", ui::serif(160.0), ui::rgba(0xE2, 0xD8, 0xC4, 0x30));
+            // (The large translucent "樹" backdrop was intentionally removed:
+            // the plant artwork should be the only subject of the panel.)
             if let Some(t) = &tree {
                 let alpha = match rec.outcome {
                     SessionOutcome::Completed => 255,
