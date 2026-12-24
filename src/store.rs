@@ -21,7 +21,9 @@ impl StateStore {
 
     /// Store using an arbitrary data directory (used by tests).
     pub fn at(data_dir: PathBuf, legacy_dir: Option<PathBuf>) -> Self {
+        eprintln!("[dbg] at: create_dir_all {:?}", data_dir);
         let _ = fs::create_dir_all(&data_dir);
+        eprintln!("[dbg] at: create_dir_all returned");
         let state_path = data_dir.join("state.json");
         if let Some(legacy_dir) = legacy_dir {
             let legacy_state = legacy_dir.join("state.json");
@@ -73,15 +75,22 @@ impl StateStore {
     }
 
     pub fn save(&self, state: &mut AppState) -> std::io::Result<()> {
+        eprintln!("[dbg] save: start");
         state.normalize();
+        eprintln!("[dbg] save: normalized");
         fs::create_dir_all(&self.data_dir)?;
+        eprintln!("[dbg] save: dir created");
         let json = serde_json::to_string_pretty(state)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+        eprintln!("[dbg] save: json len={}", json.len());
         let tmp_path = self.state_path.with_extension("json.tmp");
+        eprintln!("[dbg] save: before write tmp={:?}", tmp_path);
         fs::write(&tmp_path, json)?;
+        eprintln!("[dbg] save: after write");
         // `fs::rename` replaces an existing destination on Windows
         // (MoveFileEx with MOVEFILE_REPLACE_EXISTING).
         fs::rename(&tmp_path, &self.state_path)?;
+        eprintln!("[dbg] save: after rename");
         Ok(())
     }
 
