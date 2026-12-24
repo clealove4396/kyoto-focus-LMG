@@ -584,10 +584,12 @@ impl KyotoApp {
     }
 
     fn balloon(&self, title: &str, message: &str) {
-        let _ = winrt_notification::Toast::new(winrt_notification::Toast::POWERSHELL_APP_ID)
-            .title(title)
-            .text1(message)
-            .show();
+        let _ = tauri_winrt_notification::Toast::new(
+            tauri_winrt_notification::Toast::POWERSHELL_APP_ID,
+        )
+        .title(title)
+        .text1(message)
+        .show();
     }
 
     fn hide_to_tray(&mut self, ctx: &Context) {
@@ -3557,28 +3559,19 @@ mod tests {
 
     impl Harness {
         fn new(name: &str, state: Option<AppState>) -> Self {
-            eprintln!("[dbg] harness new start {name}");
             let ctx = egui::Context::default();
-            eprintln!("[dbg] harness ctx ok");
             configure_fonts_and_style(&ctx);
-            eprintln!("[dbg] harness fonts ok");
-            let dir = crate::store::fresh_test_dir(&format!("kyoto-ui-test-{name}"));
-            eprintln!("[dbg] h: fresh_test_dir {:?}", dir);
+            let dir = std::env::temp_dir().join(format!(
+                "kyoto-ui-test-{name}-{}",
+                uuid::Uuid::new_v4()
+            ));
+            std::fs::create_dir_all(&dir).unwrap();
             let store = StateStore::at(dir.clone(), None);
-            eprintln!("[dbg] h: after StateStore::at");
             if let Some(mut st) = state {
-                eprintln!("[dbg] h: before st.normalize");
                 st.normalize();
-                eprintln!("[dbg] h: normalized; probing serde");
-                let probe = serde_json::to_string_pretty(&st).unwrap();
-                eprintln!("[dbg] h: probe serde ok len={}", probe.len());
-                eprintln!("[dbg] h: calling store.save");
                 store.save(&mut st).unwrap();
-                eprintln!("[dbg] h: after store.save");
             }
-            eprintln!("[dbg] harness store ok");
             let app = KyotoApp::with_store(store);
-            eprintln!("[dbg] harness app ok");
             let mut harness = Self {
                 ctx,
                 app,
@@ -3586,7 +3579,6 @@ mod tests {
                 dir,
             };
             harness.frame(vec![]);
-            eprintln!("[dbg] harness first frame ok");
             harness
         }
 
@@ -3598,10 +3590,8 @@ mod tests {
                 events,
                 ..Default::default()
             };
-            eprintln!("[dbg] frame start t={}", self.time);
             let app = &mut self.app;
             let _ = self.ctx.run(raw, |ctx| app.ui_frame(ctx));
-            eprintln!("[dbg] frame end t={}", self.time);
         }
 
         fn click(&mut self, pos: Pos2) {
@@ -3739,15 +3729,11 @@ mod tests {
     #[test]
     fn abandon_button_opens_confirmation_and_records_abandoned() {
         let state = active_state(10, 25);
-        eprintln!("[dbg] abandon: state built");
         let mut h = Harness::new("abandon", Some(state));
-        eprintln!("[dbg] abandon: harness built");
         h.click(pos2(1105.0, 421.0));
-        eprintln!("[dbg] abandon: click1 done");
         assert!(matches!(h.app.modal, Some(Modal::ConfirmAbandon)));
         assert!(h.app.state.active_session.is_some());
         h.click(pos2(747.0, 386.0));
-        eprintln!("[dbg] abandon: click2 done");
         assert!(h.app.state.active_session.is_none());
         assert_eq!(h.app.state.records.len(), 1);
         assert_eq!(h.app.state.records[0].outcome, SessionOutcome::Abandoned);

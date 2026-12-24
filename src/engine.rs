@@ -188,7 +188,6 @@ impl FocusEngine {
         if since_processed_ms >= 0 && since_processed_ms < 900 {
             return Vec::new();
         }
-        eprintln!("[dbg] tick processing since_processed_ms={since_processed_ms}");
 
         // Authoritative suspend/resume notification from WM_POWERBROADCAST:
         // the original app interrupted on every system resume.
@@ -240,9 +239,7 @@ impl FocusEngine {
         }
 
         if state.settings.blacklist_enabled {
-            eprintln!("[dbg] tick foreground begin");
             if let Some(foreground) = platform.foreground_process() {
-                eprintln!("[dbg] tick foreground done {foreground}");
                 if state
                     .settings
                     .blacklist
@@ -264,9 +261,7 @@ impl FocusEngine {
 
         let idle_limit_minutes = state.settings.idle_interrupt_minutes;
         if idle_limit_minutes > 0 {
-            eprintln!("[dbg] tick idle begin");
             let idle_ms = platform.idle_milliseconds();
-            eprintln!("[dbg] tick idle done idle_ms={idle_ms}");
             if idle_ms >= idle_limit_minutes as u64 * 60_000 {
                 let record = self.end_session(
                     state,
@@ -328,6 +323,7 @@ mod tests {
     use super::*;
     use crate::model::TreeSpecies;
     use std::cell::RefCell;
+    use std::path::PathBuf;
 
     struct MockPlatform {
         foreground: Option<String>,
@@ -350,7 +346,10 @@ mod tests {
     }
 
     fn setup(name: &str) -> (AppState, StateStore, FocusEngine, MockPlatform) {
-        let dir = crate::store::fresh_test_dir(&format!("kyoto-engine-test-{name}"));
+        let dir: PathBuf = std::env::temp_dir().join(format!(
+            "kyoto-engine-test-{name}-{}",
+            Uuid::new_v4()
+        ));
         let store = StateStore::at(dir, None);
         let state = AppState::default();
         let engine = FocusEngine::new();

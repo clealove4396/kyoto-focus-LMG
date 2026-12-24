@@ -41,7 +41,7 @@ open-source crates (see `Cargo.lock` for exact versions):
 - `uuid` — Apache-2.0 OR MIT
 - `image` — MIT OR Apache-2.0 (PNG decoding)
 - `include_dir` — MIT (embedding artwork and data into the binary)
-- `winrt-notification` — MIT (Windows toast notifications for tray balloons)
+- `tauri-winrt-notification` — MIT OR Apache-2.0 (Windows toast notifications for tray balloons)
 
 The original .NET 8 / WPF implementation (v0.3 and earlier) used the MIT-licensed
 .NET runtime; it was replaced by the Rust rewrite in v0.4 and remains available

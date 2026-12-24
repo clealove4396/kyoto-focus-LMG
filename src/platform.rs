@@ -321,18 +321,13 @@ fn process_name_from_pid(pid: u32) -> Option<String> {
 /// Process name (with `.exe`) of the current foreground window, if any.
 pub fn foreground_process() -> Option<String> {
     unsafe {
-        eprintln!("[dbg] fg: GetForegroundWindow");
         let hwnd = GetForegroundWindow();
-        eprintln!("[dbg] fg: hwnd={hwnd}");
         if hwnd == 0 {
             return None;
         }
         let mut pid = 0u32;
         GetWindowThreadProcessId(hwnd, &mut pid);
-        eprintln!("[dbg] fg: pid={pid}");
-        let out = process_name_from_pid(pid);
-        eprintln!("[dbg] fg: out={out:?}");
-        out
+        process_name_from_pid(pid)
     }
 }
 
@@ -399,14 +394,10 @@ pub fn idle_milliseconds() -> u64 {
             cb_size: std::mem::size_of::<LastInputInfo>() as u32,
             dw_time: 0,
         };
-        eprintln!("[dbg] idle: calling GetLastInputInfo");
         if GetLastInputInfo(&mut info) == 0 {
-            eprintln!("[dbg] idle: GetLastInputInfo failed");
             return 0;
         }
-        eprintln!("[dbg] idle: GetLastInputInfo ok dw={}", info.dw_time);
         let now = GetTickCount();
-        eprintln!("[dbg] idle: GetTickCount ok now={now}");
         now.wrapping_sub(info.dw_time) as u64
     }
 }

@@ -7,8 +7,6 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -16,45 +14,7 @@ jobs:
         shell: pwsh
         run: ./tools/check-open-source.ps1
       - name: Test
-        shell: pwsh
-        env:
-          # Windows test worker threads get a small default stack in this
-          # MSVC debug build; the headless egui tests overflow it and Windows
-          # reports the overflow as 0xC0000005 (access violation). Eight
-          # megabytes matches the usual macOS/Linux main-thread stack.
-          RUST_MIN_STACK: "8388608"
-        # The headless egui tests run serially on CI for deterministic output.
-        # The tail of the log is also written to the public step summary so a
-        # runner-only crash names the failing test without administrator access.
-        run: |
-          $ErrorActionPreference = 'Continue'
-          cargo test --locked -- --test-threads=1 --nocapture 2>&1 | Tee-Object -FilePath cargo-test.log
-          $code = $LASTEXITCODE
-          "cargo test exit code: $code" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
-          if (Test-Path cargo-test.log) {
-            Get-Content cargo-test.log -Tail 120 | Add-Content -Path $env:GITHUB_STEP_SUMMARY
-            if ($code -ne 0) {
-              # Emit the tail as one check annotation: annotations are readable
-              # through the public check-runs API, unlike job logs.
-              $tail = (Get-Content cargo-test.log -Tail 30 -Raw)
-              $escaped = $tail -replace '%','%25' -replace "`r",'%0D' -replace "`n",'%0A'
-              Write-Output "::error title=CI test log::$escaped"
-            }
-          }
-          exit $code
-      - name: Publish test log on failure
-        if: failure()
-        shell: pwsh
-        run: |
-          if (-not (Test-Path cargo-test.log)) { exit 0 }
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan ci-debug-log
-          git rm -rf --cached --quiet .
-          Copy-Item cargo-test.log ci-test.log -Force
-          git add -f ci-test.log
-          git commit -m "CI test log for $env:GITHUB_SHA" --quiet
-          git push origin HEAD:refs/heads/ci-debug-log --force
+        run: cargo test --locked
       - name: Build
         run: cargo build --release --locked
       - name: Upload executable
