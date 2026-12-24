@@ -3567,7 +3567,12 @@ mod tests {
             let store = StateStore::at(dir.clone(), None);
             eprintln!("[dbg] h: after StateStore::at");
             if let Some(mut st) = state {
+                eprintln!("[dbg] h: before st.normalize");
                 st.normalize();
+                eprintln!("[dbg] h: normalized; probing serde");
+                let probe = serde_json::to_string_pretty(&st).unwrap();
+                eprintln!("[dbg] h: probe serde ok len={}", probe.len());
+                eprintln!("[dbg] h: calling store.save");
                 store.save(&mut st).unwrap();
                 eprintln!("[dbg] h: after store.save");
             }

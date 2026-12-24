@@ -114,15 +114,22 @@ impl StateStore {
     }
 
     pub fn save(&self, state: &mut AppState) -> std::io::Result<()> {
+        eprintln!("[dbg] save: enter");
         state.normalize();
+        eprintln!("[dbg] save: normalized");
         ensure_dir(&self.data_dir)?;
+        eprintln!("[dbg] save: ensure_dir ok");
         let json = serde_json::to_string_pretty(state)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+        eprintln!("[dbg] save: json len={}", json.len());
         let tmp_path = self.state_path.with_extension("json.tmp");
+        eprintln!("[dbg] save: writing tmp={:?}", tmp_path);
         fs::write(&tmp_path, json)?;
+        eprintln!("[dbg] save: tmp written");
         // `fs::rename` replaces an existing destination on Windows
         // (MoveFileEx with MOVEFILE_REPLACE_EXISTING).
         fs::rename(&tmp_path, &self.state_path)?;
+        eprintln!("[dbg] save: renamed");
         Ok(())
     }
 
