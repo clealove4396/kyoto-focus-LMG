@@ -7,6 +7,8 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -35,6 +37,19 @@ jobs:
             }
           }
           exit $code
+      - name: Publish test log on failure
+        if: failure()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path cargo-test.log)) { exit 0 }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ci-debug-log
+          git rm -rf --cached --quiet .
+          Copy-Item cargo-test.log ci-test.log -Force
+          git add -f ci-test.log
+          git commit -m "CI test log for $env:GITHUB_SHA" --quiet
+          git push origin HEAD:refs/heads/ci-debug-log --force
       - name: Build
         run: cargo build --release --locked
       - name: Upload executable
