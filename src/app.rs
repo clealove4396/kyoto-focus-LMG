@@ -3562,21 +3562,12 @@ mod tests {
             eprintln!("[dbg] harness ctx ok");
             configure_fonts_and_style(&ctx);
             eprintln!("[dbg] harness fonts ok");
-            eprintln!("[dbg] h: before temp_dir");
-            let base = std::env::temp_dir();
-            eprintln!("[dbg] h: temp_dir={:?}", base);
-            let id = uuid::Uuid::new_v4();
-            eprintln!("[dbg] h: uuid={id}");
-            let dir = base.join(format!("kyoto-ui-test-{name}-{id}"));
-            eprintln!("[dbg] h: before create_dir_all {:?}", dir);
-            std::fs::create_dir_all(&dir).unwrap();
-            eprintln!("[dbg] h: after create_dir_all");
+            let dir = crate::store::fresh_test_dir(&format!("kyoto-ui-test-{name}"));
+            eprintln!("[dbg] h: fresh_test_dir {:?}", dir);
             let store = StateStore::at(dir.clone(), None);
             eprintln!("[dbg] h: after StateStore::at");
             if let Some(mut st) = state {
-                eprintln!("[dbg] h: before st.normalize");
                 st.normalize();
-                eprintln!("[dbg] h: after st.normalize; before store.save");
                 store.save(&mut st).unwrap();
                 eprintln!("[dbg] h: after store.save");
             }

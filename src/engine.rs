@@ -328,7 +328,6 @@ mod tests {
     use super::*;
     use crate::model::TreeSpecies;
     use std::cell::RefCell;
-    use std::path::PathBuf;
 
     struct MockPlatform {
         foreground: Option<String>,
@@ -351,10 +350,7 @@ mod tests {
     }
 
     fn setup(name: &str) -> (AppState, StateStore, FocusEngine, MockPlatform) {
-        let dir: PathBuf = std::env::temp_dir().join(format!(
-            "kyoto-engine-test-{name}-{}",
-            Uuid::new_v4()
-        ));
+        let dir = crate::store::fresh_test_dir(&format!("kyoto-engine-test-{name}"));
         let store = StateStore::at(dir, None);
         let state = AppState::default();
         let engine = FocusEngine::new();

@@ -3,7 +3,48 @@
 use crate::model::AppState;
 use chrono::Local;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+/// Create `path` and any missing parents without relying on
+/// `std::fs::create_dir_all`.
+///
+/// The GitHub-hosted Windows runner reproducibly crashed with
+/// `STATUS_ACCESS_VIOLATION` inside `std::fs::create_dir_all` for a fresh
+/// directory under `%TEMP%` whose path passed through the `RUNNER~1` 8.3
+/// short-name component (see the CI debug log). Walking parents ourselves
+/// with plain `is_dir` + `create_dir` avoids that code path and works the
+/// same on every machine.
+pub fn ensure_dir(path: &Path) -> std::io::Result<()> {
+    if path.as_os_str().is_empty() || path.is_dir() {
+        return Ok(());
+    }
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() && parent != path {
+            ensure_dir(parent)?;
+        }
+    }
+    match fs::create_dir(path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && path.is_dir() => Ok(()),
+        Err(e) => Err(e),
+    }
+}
+
+/// Fresh, already-created scratch directory for tests.
+///
+/// It deliberately lives under the workspace `target` directory rather than
+/// `%TEMP%`: on the GitHub Windows runner the temp path uses the `RUNNER~1`
+/// short name, which triggered the crash described on [`ensure_dir`].
+#[cfg(test)]
+pub(crate) fn fresh_test_dir(name: &str) -> PathBuf {
+    let base = std::env::current_dir()
+        .unwrap_or_else(|_| std::env::temp_dir())
+        .join("target")
+        .join("test-tmp");
+    let dir = base.join(format!("{name}-{}", uuid::Uuid::new_v4()));
+    ensure_dir(&dir).expect("create fresh test directory");
+    dir
+}
 
 pub struct StateStore {
     pub data_dir: PathBuf,
@@ -21,9 +62,7 @@ impl StateStore {
 
     /// Store using an arbitrary data directory (used by tests).
     pub fn at(data_dir: PathBuf, legacy_dir: Option<PathBuf>) -> Self {
-        eprintln!("[dbg] at: create_dir_all {:?}", data_dir);
-        let _ = fs::create_dir_all(&data_dir);
-        eprintln!("[dbg] at: create_dir_all returned");
+        let _ = ensure_dir(&data_dir);
         let state_path = data_dir.join("state.json");
         if let Some(legacy_dir) = legacy_dir {
             let legacy_state = legacy_dir.join("state.json");
@@ -75,22 +114,15 @@ impl StateStore {
     }
 
     pub fn save(&self, state: &mut AppState) -> std::io::Result<()> {
-        eprintln!("[dbg] save: start");
         state.normalize();
-        eprintln!("[dbg] save: normalized");
-        fs::create_dir_all(&self.data_dir)?;
-        eprintln!("[dbg] save: dir created");
+        ensure_dir(&self.data_dir)?;
         let json = serde_json::to_string_pretty(state)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
-        eprintln!("[dbg] save: json len={}", json.len());
         let tmp_path = self.state_path.with_extension("json.tmp");
-        eprintln!("[dbg] save: before write tmp={:?}", tmp_path);
         fs::write(&tmp_path, json)?;
-        eprintln!("[dbg] save: after write");
         // `fs::rename` replaces an existing destination on Windows
         // (MoveFileEx with MOVEFILE_REPLACE_EXISTING).
         fs::rename(&tmp_path, &self.state_path)?;
-        eprintln!("[dbg] save: after rename");
         Ok(())
     }
 
@@ -113,11 +145,7 @@ mod tests {
     use uuid::Uuid;
 
     fn temp_dir(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!(
-            "kyoto-focus-lmg-test-{}-{}",
-            name,
-            Uuid::new_v4()
-        ))
+        crate::store::fresh_test_dir(&format!("kyoto-focus-lmg-test-{name}"))
     }
 
     #[test]
@@ -168,7 +196,6 @@ mod tests {
     #[test]
     fn corrupt_state_is_backed_up_and_replaced_with_defaults() {
         let dir = temp_dir("corrupt");
-        fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("state.json"), "{ not json").unwrap();
         let store = StateStore::at(dir.clone(), None);
         let loaded = store.load();
@@ -203,7 +230,6 @@ mod tests {
     #[test]
     fn accepts_case_insensitive_names_nulls_and_missing_member_fields() {
         let dir = temp_dir("lenient");
-        fs::create_dir_all(&dir).unwrap();
         let json = r#"{
             "version": 1,
             "settings": {
@@ -247,7 +273,6 @@ mod tests {
     #[test]
     fn null_containers_fall_back_to_defaults() {
         let dir = temp_dir("null-containers");
-        fs::create_dir_all(&dir).unwrap();
         fs::write(
             dir.join("state.json"),
             r#"{"Version":1,"Settings":null,"ActiveSession":null,"Records":null}"#,
@@ -265,7 +290,6 @@ mod tests {
     fn migrates_legacy_state_when_missing() {
         let legacy = temp_dir("legacy-old");
         let dir = temp_dir("legacy-new");
-        fs::create_dir_all(&legacy).unwrap();
         let mut old = AppState::default();
         old.settings.selected_tree_id = "ichou".into();
         fs::write(
