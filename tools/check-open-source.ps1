@@ -20,28 +20,31 @@ foreach ($required in @(
     'ASSETS.md',
     'THIRD_PARTY_NOTICES.md',
     'SECURITY.md',
-    'src\KyotoFocusLMG\Assets\Fonts\NotoSansCJKsc-Regular.otf',
-    'src\KyotoFocusLMG\Assets\Fonts\NotoSerifCJKsc-Regular.otf'
+    'assets\fonts\NotoSansCJKsc-Regular.otf',
+    'assets\fonts\NotoSerifCJKsc-Regular.otf'
 )) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $required))) {
         $failures.Add("Missing required open-source file: $required")
     }
 }
 
-$stylesPath = Join-Path $root 'src\KyotoFocusLMG\Assets\Styles.xaml'
-if (Test-Path -LiteralPath $stylesPath) {
-    $styles = Get-Content -LiteralPath $stylesPath -Raw -Encoding UTF8
-    foreach ($font in @('Noto Sans CJK SC', 'Noto Serif CJK SC')) {
-        if (-not $styles.Contains($font)) {
-            $failures.Add("Expected bundled font reference missing: $font")
+# The two bundled Noto CJK fonts are embedded into the Rust binary from
+# assets/fonts; the UI only selects these two font families (see
+# src/app.rs::configure_fonts_and_style). No proprietary system font is loaded.
+$appSource = Join-Path $root 'src\app.rs'
+if (Test-Path -LiteralPath $appSource) {
+    $sourceText = Get-Content -LiteralPath $appSource -Raw -Encoding UTF8
+    foreach ($font in @('NotoSansCJKsc-Regular.otf', 'NotoSerifCJKsc-Regular.otf')) {
+        if (-not $sourceText.Contains($font)) {
+            $failures.Add("Expected bundled font reference missing in src/app.rs: $font")
         }
     }
-    if ($styles -match 'Yu Mincho|Yu Gothic|Microsoft YaHei|SimSun|Segoe UI|Georgia') {
-        $failures.Add('Styles.xaml still references a proprietary system font.')
+    if ($sourceText -match 'Yu Mincho|Yu Gothic|Microsoft YaHei|SimSun|Segoe UI|Georgia') {
+        $failures.Add('src/app.rs still references a proprietary system font.')
     }
 }
 
-$excludeDirectories = @('.git', '.vs', 'artifacts')
+$excludeDirectories = @('.git', '.vs', 'artifacts', 'target', '_testdata')
 if (-not $IncludeBuildOutputs) {
     $excludeDirectories += @('bin', 'obj', 'publish')
 }

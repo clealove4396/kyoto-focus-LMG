@@ -29,9 +29,20 @@ Source: <https://www.pixellab.ai/docs/faq>
 
 Project artwork licensing is described in `ASSETS.md`.
 
-## .NET
+## Rust crates
 
-The application is built with .NET 8 and WPF. The distributed framework-dependent
-package requires the Microsoft .NET 8 Desktop Runtime on the target machine.
-.NET is licensed by Microsoft under the MIT license; this repository does not
-redistribute the runtime.
+Version 0.4 of the application is written in Rust. It links the following
+open-source crates (see `Cargo.lock` for exact versions):
+
+- `eframe` / `egui` — MIT OR Apache-2.0 (windowing, UI and OpenGL rendering)
+- `tray-icon` / `muda` — MIT OR Apache-2.0 (system tray icon and menu)
+- `serde` / `serde_json` — MIT OR Apache-2.0 (local JSON persistence)
+- `chrono` — MIT OR Apache-2.0 (local timestamps)
+- `uuid` — Apache-2.0 OR MIT
+- `image` — MIT OR Apache-2.0 (PNG decoding)
+- `include_dir` — MIT (embedding artwork and data into the binary)
+- `winrt-notification` — MIT (Windows toast notifications for tray balloons)
+
+The original .NET 8 / WPF implementation (v0.3 and earlier) used the MIT-licensed
+.NET runtime; it was replaced by the Rust rewrite in v0.4 and remains available
+in Git history.

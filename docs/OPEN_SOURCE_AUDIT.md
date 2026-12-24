@@ -1,43 +1,48 @@
 # Open-source Readiness Audit
 
-Checked on 2026-11-27.
+Last checked on 2026-12-24 for the Rust rewrite (v0.4).
 
 ## Result
 
-The source tree, build output, and `kyoto-focus-LMG-win-x64.zip` package were scanned for the PixelLab API key prefix and private-key markers. No key material was found. The `.secrets` directory is absent and ignored by Git.
+The source tree was scanned for the PixelLab API key prefix, `sk-` style keys
+and private-key markers. No key material was found. The `.secrets` directory is
+absent and ignored by Git.
+
+The bundled fonts, artwork and licenses are unchanged from the audited v0.3
+tree, but they now live under `assets/` so the Rust build can embed them.
 
 ## Fonts
 
-The application no longer refers to Windows-only fonts such as Yu Mincho, Yu Gothic, Microsoft YaHei, Segoe UI, or Georgia.
-
-- Heading font: `Noto Serif CJK SC`
-- Body font: `Noto Sans CJK SC`
-- License: SIL Open Font License 1.1
-- Files: `src/KyotoFocusLMG/Assets/Fonts/`
-- Full license: `LICENSES/OFL-1.1.txt`
-
-The font files are embedded as WPF resources and can be redistributed with the application.
+- Heading font: `Noto Serif CJK SC` (`assets/fonts/NotoSerifCJKsc-Regular.otf`)
+- Body font: `Noto Sans CJK SC` (`assets/fonts/NotoSansCJKsc-Regular.otf`)
+- License: SIL Open Font License 1.1 (`LICENSES/OFL-1.1.txt`)
+- Both fonts are compiled into the binary with `include_bytes!`; the UI does
+  not load proprietary Windows fonts.
 
 ## Content licensing
 
 - Source code: MIT (`LICENSE`).
-- Generated pixel artwork and screenshots: CC BY 4.0 (`ASSETS.md`, `LICENSES/CC-BY-4.0.txt`).
-- Font licenses and attribution: `THIRD_PARTY_NOTICES.md`.
+- Generated pixel artwork and screenshots: CC BY 4.0 (`ASSETS.md`,
+  `LICENSES/CC-BY-4.0.txt`).
+- Font licenses and third-party crate notices: `THIRD_PARTY_NOTICES.md`.
 
-The artwork is AI-generated through PixelLab. PixelLab's public FAQ says generated images may be used commercially and asks that users do not train new models with the generated images.
+The artwork is AI-generated through PixelLab. PixelLab's public FAQ says
+generated images may be used commercially and asks that users do not train new
+models with the generated images.
 
 ## Reproducible checks
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/check-open-source.ps1
-powershell -ExecutionPolicy Bypass -File tools/check-open-source.ps1 -IncludeBuildOutputs
-dotnet build kyoto-focus-LMG.sln -c Release
+cargo test --locked
+cargo build --release --locked
 ```
 
-The GitHub Actions workflow runs the source-tree check and a Release build on Windows.
+The GitHub Actions workflow runs the open-source check, the Rust test suite and
+a Release build on `windows-latest`.
 
 ## Publication history
 
-The working tree initially had no Git metadata. The initial repository history is
-created only after this audit from the cleaned, key-free files, so there is no
-earlier commit containing an API-key file.
+The original repository history was created only after the v0.3 open-source
+audit, from cleaned key-free files. The Rust rewrite (v0.4) was committed on
+top of that history; no API-key file has ever been committed.

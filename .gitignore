@@ -1,6 +1,6 @@
-bin/
-obj/
-.vs/
+/target/
+publish/
+artifacts/
 .secrets/
 .env
 .env.*
@@ -9,8 +9,10 @@ obj/
 state.json
 state.json.*
 *.log
+*.pdb
 *.user
 *.suo
-artifacts/
-publish/
-
+# local scratch used while developing / screenshot testing
+/_testdata/
+/_*.log
+/_cargo*.bat

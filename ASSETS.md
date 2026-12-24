@@ -1,7 +1,7 @@
 # Artwork License
 
 The source code is licensed under MIT. The original PixelLab-generated artwork
-stored under `src/KyotoFocusLMG/Assets/Generated` and the product screenshots in
+stored under `assets/generated` and the product screenshots in
 `docs/screenshots` are released under the Creative Commons Attribution 4.0
 International license (CC BY 4.0), to the extent the project authors can grant
 that license.

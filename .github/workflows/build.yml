@@ -9,11 +9,16 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 8.0.x
+      - uses: dtolnay/rust-toolchain@stable
       - name: Check open-source hygiene
         shell: pwsh
         run: ./tools/check-open-source.ps1
+      - name: Test
+        run: cargo test --locked
       - name: Build
-        run: dotnet build kyoto-focus-LMG.sln -c Release
+        run: cargo build --release --locked
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyoto-focus-LMG-win-x64
+          path: target/release/kyoto-focus-LMG.exe
