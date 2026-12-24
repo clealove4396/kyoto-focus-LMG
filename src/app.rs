@@ -83,6 +83,9 @@ pub struct KyotoApp {
     tray_hint_shown: bool,
     desktop_open_applied: bool,
     desktop_applied_topmost: Option<bool>,
+    /// Cache of the Win32 rounded-window region currently applied to the
+    /// desktop card, as `(width, height, corner_radius)` in physical pixels.
+    desktop_region_px: Option<(i32, i32, i32)>,
     tray_checked_desktop: Option<bool>,
     last_tooltip: String,
     start_instant: Instant,
@@ -185,6 +188,7 @@ impl KyotoApp {
             tray_hint_shown: false,
             desktop_open_applied: false,
             desktop_applied_topmost: None,
+            desktop_region_px: None,
             tray_checked_desktop: None,
             last_tooltip: String::new(),
             start_instant: Instant::now(),
@@ -3213,6 +3217,7 @@ impl KyotoApp {
                 ctx.send_viewport_cmd_to(viewport_id, ViewportCommand::Close);
                 self.desktop_open_applied = false;
                 self.desktop_applied_topmost = None;
+                self.desktop_region_px = None;
             }
             return;
         }
@@ -3221,7 +3226,10 @@ impl KyotoApp {
         // The card is rendered as an opaque, borderless floating window. A
         // transparent Glow/wgpu surface is not dependable on Windows (the
         // margin renders black or white depending on the graphics backend),
-        // so the card fills the whole window and keeps a soft rounded border.
+        // so the card fills the whole window. Its rounded outer silhouette is
+        // produced by clipping the window with a Win32 region after the
+        // viewport has been shown (see `shape_own_window_rounded`); the
+        // rounded stroke painted below only decorates the inside edge.
         let mut builder = ViewportBuilder::default()
             .with_title("桌面小树")
             .with_inner_size([206.0, 278.0])
@@ -3450,6 +3458,16 @@ impl KyotoApp {
                 });
             new_rect = vctx.input(|i| i.viewport().outer_rect);
         });
+
+        // Round the actual window corners (not just the painted border). The
+        // secondary viewport can take a frame to exist, so retry shortly while
+        // no region has been applied yet. Once applied, size/DPI changes are
+        // picked up automatically because they alter the cached signature.
+        let region_applied =
+            platform::shape_own_window_rounded("桌面小树", 10.0, &mut self.desktop_region_px);
+        if !region_applied {
+            ctx.request_repaint_after(std::time::Duration::from_millis(120));
+        }
 
         if signal_open {
             self.show_main(ctx);

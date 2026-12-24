@@ -94,6 +94,9 @@ extern "system" {
     ) -> Bool;
     fn GetSystemMetrics(index: i32) -> i32;
     fn GetDpiForSystem() -> u32;
+    fn GetDpiForWindow(hwnd: Hwnd) -> u32;
+    fn GetWindowRect(hwnd: Hwnd, rect: *mut WinRect) -> Bool;
+    fn SetWindowRgn(hwnd: Hwnd, region: isize, redraw: Bool) -> i32;
     fn RegisterClassW(class: *const WndClassW) -> u16;
     fn CreateWindowExW(
         ex_style: u32,
@@ -264,6 +267,20 @@ extern "system" {
     fn GetLastError() -> u32;
     fn CreateMutexW(attributes: *const std::ffi::c_void, initial_owner: Bool, name: *const u16) -> Handle;
     fn GetModuleHandleW(name: *const u16) -> isize;
+    fn GetCurrentProcessId() -> u32;
+}
+
+#[link(name = "gdi32")]
+extern "system" {
+    fn CreateRoundRectRgn(
+        left: i32,
+        top: i32,
+        right: i32,
+        bottom: i32,
+        ellipse_width: i32,
+        ellipse_height: i32,
+    ) -> isize;
+    fn DeleteObject(object: isize) -> Bool;
 }
 
 fn wide(text: &str) -> Vec<u16> {
@@ -399,6 +416,97 @@ pub fn idle_milliseconds() -> u64 {
         }
         let now = GetTickCount();
         now.wrapping_sub(info.dw_time) as u64
+    }
+}
+
+struct RoundTarget {
+    pid: u32,
+    title: Vec<u16>,
+    found: Hwnd,
+}
+
+unsafe extern "system" fn find_own_window_proc(hwnd: Hwnd, lparam: isize) -> Bool {
+    let ctx = &mut *(lparam as *mut RoundTarget);
+    let mut pid = 0u32;
+    GetWindowThreadProcessId(hwnd, &mut pid);
+    if pid != ctx.pid {
+        return 1;
+    }
+    let mut buffer = [0u16; 128];
+    let count = GetWindowTextW(hwnd, buffer.as_mut_ptr(), buffer.len() as i32).max(0) as usize;
+    if count == ctx.title.len() && buffer[..count] == ctx.title[..] {
+        ctx.found = hwnd;
+        return 0;
+    }
+    1
+}
+
+/// Clip one of this process's own borderless windows to a rounded rectangle.
+///
+/// The desktop-tree card is rendered by an opaque GL surface that fills the
+/// whole window, so transparency cannot round its outer corners. A Win32
+/// window region (`SetWindowRgn`) physically removes the corner pixels instead,
+/// which works identically on every graphics driver and Windows version.
+///
+/// `applied` caches the last shaped `(width, height, radius)` signature so a
+/// running animation does not recreate the region each frame; reset it to
+/// `None` whenever the window is closed or recreated. Returns `true` once the
+/// region is in effect (the viewport may need a frame or two to exist).
+pub fn shape_own_window_rounded(
+    title: &str,
+    radius_logical: f64,
+    applied: &mut Option<(i32, i32, i32)>,
+) -> bool {
+    unsafe {
+        let mut target = RoundTarget {
+            pid: GetCurrentProcessId(),
+            title: title.encode_utf16().collect(),
+            found: 0,
+        };
+        EnumWindows(
+            Some(find_own_window_proc),
+            &mut target as *mut RoundTarget as isize,
+        );
+        if target.found == 0 {
+            return false;
+        }
+        let mut rect = WinRect {
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+        };
+        if GetWindowRect(target.found, &mut rect) == 0 {
+            return false;
+        }
+        let width = (rect.right - rect.left).max(1);
+        let height = (rect.bottom - rect.top).max(1);
+        let dpi = GetDpiForWindow(target.found);
+        let scale = if dpi == 0 { 1.0 } else { dpi as f64 / 96.0 };
+        let radius = ((radius_logical * scale).round() as i32).max(1);
+        let signature = (width, height, radius);
+        if *applied == Some(signature) {
+            return true;
+        }
+        // CreateRoundRectRgn's right/bottom bounds are exclusive, hence +1.
+        let region = CreateRoundRectRgn(
+            0,
+            0,
+            width + 1,
+            height + 1,
+            radius * 2,
+            radius * 2,
+        );
+        if region == 0 {
+            return false;
+        }
+        if SetWindowRgn(target.found, region, 1) == 0 {
+            // On failure Windows does not take ownership of the region.
+            DeleteObject(region);
+            return false;
+        }
+        *applied = Some(signature);
+        true
     }
 }
 
