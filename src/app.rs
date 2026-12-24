@@ -3557,8 +3557,11 @@ mod tests {
 
     impl Harness {
         fn new(name: &str, state: Option<AppState>) -> Self {
+            eprintln!("[dbg] harness new start {name}");
             let ctx = egui::Context::default();
+            eprintln!("[dbg] harness ctx ok");
             configure_fonts_and_style(&ctx);
+            eprintln!("[dbg] harness fonts ok");
             let dir = std::env::temp_dir().join(format!(
                 "kyoto-ui-test-{name}-{}",
                 uuid::Uuid::new_v4()
@@ -3569,7 +3572,9 @@ mod tests {
                 st.normalize();
                 store.save(&mut st).unwrap();
             }
+            eprintln!("[dbg] harness store ok");
             let app = KyotoApp::with_store(store);
+            eprintln!("[dbg] harness app ok");
             let mut harness = Self {
                 ctx,
                 app,
@@ -3577,6 +3582,7 @@ mod tests {
                 dir,
             };
             harness.frame(vec![]);
+            eprintln!("[dbg] harness first frame ok");
             harness
         }
 
@@ -3588,8 +3594,10 @@ mod tests {
                 events,
                 ..Default::default()
             };
+            eprintln!("[dbg] frame start t={}", self.time);
             let app = &mut self.app;
             let _ = self.ctx.run(raw, |ctx| app.ui_frame(ctx));
+            eprintln!("[dbg] frame end t={}", self.time);
         }
 
         fn click(&mut self, pos: Pos2) {
@@ -3727,11 +3735,15 @@ mod tests {
     #[test]
     fn abandon_button_opens_confirmation_and_records_abandoned() {
         let state = active_state(10, 25);
+        eprintln!("[dbg] abandon: state built");
         let mut h = Harness::new("abandon", Some(state));
+        eprintln!("[dbg] abandon: harness built");
         h.click(pos2(1105.0, 421.0));
+        eprintln!("[dbg] abandon: click1 done");
         assert!(matches!(h.app.modal, Some(Modal::ConfirmAbandon)));
         assert!(h.app.state.active_session.is_some());
         h.click(pos2(747.0, 386.0));
+        eprintln!("[dbg] abandon: click2 done");
         assert!(h.app.state.active_session.is_none());
         assert_eq!(h.app.state.records.len(), 1);
         assert_eq!(h.app.state.records[0].outcome, SessionOutcome::Abandoned);

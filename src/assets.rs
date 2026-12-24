@@ -37,10 +37,13 @@ impl TextureCache {
             return Some((handle.id(), handle.size_vec2()));
         }
         let bytes = bytes(path)?;
+        eprintln!("[dbg] texture decode {path}");
         let image = image::load_from_memory(bytes).ok()?.to_rgba8();
+        eprintln!("[dbg] texture decoded {path}");
         let size = [image.width() as usize, image.height() as usize];
         let color_image = egui::ColorImage::from_rgba_unmultiplied(size, image.as_raw());
         let handle = ctx.load_texture(path.to_owned(), color_image, TextureOptions::NEAREST);
+        eprintln!("[dbg] texture loaded {path}");
         let out = (handle.id(), handle.size_vec2());
         self.handles
             .borrow_mut()
